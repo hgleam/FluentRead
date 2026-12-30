@@ -64,6 +64,13 @@ describe('PLaMo local server routing', () => {
         expect(fetchMock).toHaveBeenCalledTimes(2);
     });
 
+    it('stops a batch after the first failed segment without posting queued text', async () => {
+        const fetchMock = vi.fn(async () => new Response(JSON.stringify({error: {message: 'server unavailable'}}), {status: 500}));
+        setRuntimeFetch(fetchMock);
+        await expect(plamoLocalServer(request(['First', 'Second']))).rejects.toThrow();
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
     it('uses the default Ollama address and automatic source language', async () => {
         const urls: string[] = [];
         setRuntimeFetch(async (input, init) => {

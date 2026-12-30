@@ -52,7 +52,8 @@ export default async function plamoLocalServer(message: TranslationProviderReque
         glossary: getTranslationGlossaryTerms(current, text),
         signal: message.abortSignal,
     });
-    return typeof message.origin === 'string'
-        ? translateOne(message.origin)
-        : Promise.all(message.origin.map(translateOne));
+    if (typeof message.origin === 'string') return translateOne(message.origin);
+    const translations: string[] = [];
+    for (const text of message.origin) translations.push(await translateOne(text));
+    return translations;
 }

@@ -7,6 +7,7 @@
  * 模块边界：这些函数不读取 Vue 状态、不修改 Config，也不判断平台能力或发起连接测试；原始目录由 core/config 提供，Popup/Options 等调用方负责交互与渲染。
  */
 import { resolveConfiguredModel, services } from '@/src/core/config/catalog'
+import {isPlamoLocalModel} from '@/src/core/config/catalog/models'
 import { isCustomOpenAIProviderId } from '@/src/core/config/customOpenAI'
 import { isCustomScriptProviderId } from '@/src/core/config/customScriptProvider'
 import { isCompositeTranslationProviderId } from '@/src/core/config/compositeTranslation'
@@ -215,8 +216,11 @@ export function getServiceCredentialGuide(service: string): ServiceCredentialGui
 /** 自建服务只打开 HTTP(S) origin，避免把 API 路径、账号、密钥或查询参数带入跳转。 */
 export function getServiceWebsite(
   service: string,
-  context: { endpoint?: string; minimaxRegion?: string; browser?: string } = {},
+  context: { endpoint?: string; minimaxRegion?: string; browser?: string; model?: string } = {},
 ): ServiceWebsite | undefined {
+  if (service === services.ollama && isPlamoLocalModel(context.model || '')) {
+    return {url: 'https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF', kind: 'documentation'}
+  }
   if (isCompositeTranslationProviderId(service)) return {url: serviceGuide, kind: 'documentation'}
   if (service === services.chromeTranslator) {
     const url = context.browser === 'edge' ? 'https://learn.microsoft.com/microsoft-edge/web-platform/translator-api'
