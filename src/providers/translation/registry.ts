@@ -36,6 +36,9 @@ import baiduTranslation from "./baidu-translation";
 import volcTranslation from "./volc-translation";
 import doubao from "./doubao";
 import chatgptPlan from './chatgpt-plan';
+import plamoLocalServer, {isPlamoLocalModel} from './plamo-local-server';
+import {currentConfiguredModel} from '@/src/services/translation/templates';
+import {requireTranslationProviderConfig} from '@/src/services/translation/requestSnapshot';
 import customScript from './customScript';
 
 import type {TranslationProvider, TranslationProviderRegistry, TranslationProviderRequest, TranslationProviderResult} from '@/src/services/translation/types';
@@ -103,6 +106,13 @@ export const translationProviderRegistry: TranslationProviderRegistry<Translatio
     [services.azureOpenai]: azureOpenai,
     // 豆包按模型分流：翻译专用模型只在 Responses API 上提供，其余模型仍走共享 transport。
     [services.doubao]: doubao,
+    [services.ollama]: (message) => {
+        const current = requireTranslationProviderConfig(message);
+        const model = currentConfiguredModel(current, services.ollama, message.modelOverride);
+        return isPlamoLocalModel(model)
+            ? plamoLocalServer(message)
+            : translateWithOpenAICompatibleAiSdk(message);
+    },
     // 用户自建脚本服务共用此适配器；真实服务 ID（custom-script:*）由 broker 与连接测试按前缀回退到这里。
     [CUSTOM_SCRIPT_PROVIDER_REGISTRY_KEY]: singleTextProvider(customScript),
 };

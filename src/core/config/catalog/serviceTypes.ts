@@ -9,6 +9,7 @@
 import {isCustomOpenAIProviderId} from '../customOpenAI';
 import {isCustomScriptProviderId} from '../customScriptProvider';
 import {isDoubaoSeedTranslationModel} from '../doubaoSeedTranslation';
+import {isPlamoLocalModel} from './models';
 import {
     cloudCredentialLabels,
     cloudVendorServices,
@@ -194,7 +195,8 @@ export const servicesType = {
         servicesType.isAI(service)
         && service !== services.huanYuanTranslation
         && !(service === services.tongyi && model.startsWith('qwen-mt'))
-        && !(service === services.doubao && isDoubaoSeedTranslationModel(model)),
+        && !(service === services.doubao && isDoubaoSeedTranslationModel(model))
+        && !(service === services.ollama && isPlamoLocalModel(model)),
     // 脚本服务的 API Key 可选，只传给用户脚本；是否必填由 isApiKeyRequired 单独判定。
     isUseToken: (service: string) => servicesType.useToken.has(service) || isCustomOpenAIProviderId(service) || isCustomScriptProviderId(service),
     isUseProxy: (service: string) => servicesType.useProxy.has(service) || isCustomOpenAIProviderId(service),

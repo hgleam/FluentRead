@@ -207,16 +207,16 @@
     <div v-if="compute.showOllamaEndpoint" class="connection-field" data-ollama-endpoint>
       <div class="connection-field-label">
         <strong>服务地址</strong>
-        <FieldHelp :content="translateLegacy('留空时使用本机默认地址；局域网主机请填写完整的 Chat Completions 地址')">
+        <FieldHelp :content="translateLegacy(plamoLocalSelected ? 'PLaMo 请填写本机服务的完整 Chat Completions 地址' : '留空时使用本机默认地址；局域网主机请填写完整的 Chat Completions 地址')">
           <template #content>
-            <p>{{ translateLegacy('留空时使用本机默认地址；局域网主机请填写完整的 Chat Completions 地址') }}</p>
-            <code>{{ DEFAULT_OLLAMA_ENDPOINT }}</code>
-            <p>{{ translateLegacy('浏览器扩展访问 Ollama 前，需要在启动 Ollama 时设置环境变量 OLLAMA_ORIGINS=*，否则会被跨域拒绝') }}</p>
+            <p>{{ translateLegacy(plamoLocalSelected ? 'PLaMo 请填写本机服务的完整 Chat Completions 地址' : '留空时使用本机默认地址；局域网主机请填写完整的 Chat Completions 地址') }}</p>
+            <code>{{ plamoLocalSelected ? 'http://127.0.0.1:8080/v1/chat/completions' : DEFAULT_OLLAMA_ENDPOINT }}</code>
+            <p v-if="!plamoLocalSelected">{{ translateLegacy('浏览器扩展访问 Ollama 前，需要在启动 Ollama 时设置环境变量 OLLAMA_ORIGINS=*，否则会被跨域拒绝') }}</p>
           </template>
         </FieldHelp>
       </div>
       <div class="connection-field-control">
-        <el-input :model-value="config.proxy[service]" :onUpdate:modelValue="fieldActions.proxy" aria-label="Ollama 服务地址" :placeholder="DEFAULT_OLLAMA_ENDPOINT" />
+        <el-input :model-value="config.proxy[service]" :onUpdate:modelValue="fieldActions.proxy" :aria-label="`${plamoLocalSelected ? 'PLaMo' : 'Ollama'} ${translateLegacy('服务地址')}`" :placeholder="plamoLocalSelected ? 'http://127.0.0.1:8080/v1/chat/completions' : DEFAULT_OLLAMA_ENDPOINT" />
       </div>
     </div>
 
@@ -595,6 +595,7 @@ import type { Config } from '@/src/core/config/model'
 import {getCompositeTranslationProvider, isCompositeTranslationProviderId} from '@/src/core/config/compositeTranslation'
 import type { TranslationParams } from '@/src/core/i18n'
 import { defaultOption, options as optionConfig, resolveConfiguredModel, services, servicesType } from '@/src/core/config/catalog'
+import {isPlamoLocalModel} from '@/src/core/config/catalog/models'
 import {chatGPTPlanDevelopmentEnabled} from '@/src/platform/chatgpt-plan/buildMode'
 import {
   MAX_CUSTOM_OPENAI_PROVIDER_ENDPOINT_LENGTH,
@@ -716,6 +717,11 @@ watch(() => [config.value, service.value, scriptProvider.value], () => {
 const omitSystemRoleEnabled = computed(() => Boolean(compute.value.showCustomOpenAI && customProvider.value?.omitSystemRole === true))
 const { language, t, translateLegacy } = useUiI18n()
 const activeSettingsTab = ref('requests')
+const effectiveModelLabel = computed(() => resolveConfiguredModel(
+  config.value.model[service.value],
+  config.value.customModel[service.value],
+))
+const plamoLocalSelected = computed(() => service.value === services.ollama && isPlamoLocalModel(effectiveModelLabel.value))
 const serviceActionOpen = ref(false)
 const sourcePromptProvider = computed(() => config.value.customOpenAIProviders.find(provider => provider.id === service.value))
 const {active, capture: captureServiceActionContext, revision: serviceActionRevision} = useSettingsActionContext(() => props.active && !publicPlanBlocked.value, () => [
@@ -733,8 +739,8 @@ const setNativeBatchTranslationEnabled = computed(() => {
     owner.nativeBatchTranslationEnabled[ownerService] = enabled === true
   }
 })
-watch(() => [service.value, Boolean(compute.value.showAI), Boolean(compute.value.showModel)], () => {
-  activeSettingsTab.value = compute.value.showAI && compute.value.showModel ? 'translation' : compute.value.showAI ? 'prompts' : 'requests'
+watch(() => [service.value, Boolean(compute.value.showAI), Boolean(compute.value.showModel), plamoLocalSelected.value], () => {
+  activeSettingsTab.value = plamoLocalSelected.value ? 'requests' : compute.value.showAI && compute.value.showModel ? 'translation' : compute.value.showAI ? 'prompts' : 'requests'
 }, {immediate: true})
 // 页签的可见条件与标题只在这里定义一次；仅请求限制这一页时使用原生折叠容器。
 const SETTINGS_TAB_LABELS = {
@@ -744,10 +750,10 @@ const SETTINGS_TAB_LABELS = {
   'custom-request': 'settings.organization.compatibility',
 } as const
 const settingsTabs = computed<Record<keyof typeof SETTINGS_TAB_LABELS, boolean>>(() => ({
-  translation: !publicPlanBlocked.value && Boolean(compute.value.showAI && compute.value.showModel),
-  prompts: !publicPlanBlocked.value && Boolean(compute.value.showAI),
+  translation: !publicPlanBlocked.value && !plamoLocalSelected.value && Boolean(compute.value.showAI && compute.value.showModel),
+  prompts: !publicPlanBlocked.value && !plamoLocalSelected.value && Boolean(compute.value.showAI),
   requests: !publicPlanBlocked.value && service.value !== services.localTranslation && !isCompositeService.value,
-  'custom-request': !publicPlanBlocked.value && service.value !== services.chatgptPlan && Boolean(compute.value.showDeepseekApiType || compute.value.showAI || compute.value.showCustomBody || customProvider.value),
+  'custom-request': !publicPlanBlocked.value && !plamoLocalSelected.value && service.value !== services.chatgptPlan && Boolean(compute.value.showDeepseekApiType || compute.value.showAI || compute.value.showCustomBody || customProvider.value),
 }))
 // 单一请求页签默认展开并允许收起；多页签继续使用原来的 section，不增加折叠层。
 const singleSettingsTab = computed(() => {
@@ -818,10 +824,6 @@ const pendingChromePreparation = ref<Awaited<ReturnType<typeof chromeTranslation
 let pendingChromePreparationRevision = 0
 let chromePreparationGeneration = 0
 let stopChromePreparationPendingWatch: (() => void) | undefined
-const effectiveModelLabel = computed(() => resolveConfiguredModel(
-  config.value.model[service.value],
-  config.value.customModel[service.value],
-))
 const modelThinkingView = computed(() => resolveModelThinkingControlView({
   service: service.value,
   model: effectiveModelLabel.value,

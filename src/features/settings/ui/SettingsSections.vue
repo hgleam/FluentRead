@@ -1003,7 +1003,7 @@ const selectedConfigurationWebsite = computed(() => {
   const endpoint = isCustomOpenAIProviderId(service) ? getCustomOpenAIProvider(config.value.customOpenAIProviders, service)?.endpoint
     : isCustomScriptProviderId(service) ? getCustomScriptProvider(config.value.customScriptProviders, service)?.endpoint
       : service === services.newapi ? config.value.newApiUrl : config.value.custom;
-  return getServiceWebsite(service, {endpoint, minimaxRegion: config.value.minimaxRegion, browser: browserCapabilities.browser});
+  return getServiceWebsite(service, {endpoint, minimaxRegion: config.value.minimaxRegion, browser: browserCapabilities.browser, model: resolveConfiguredModel(config.value.model[service], config.value.customModel[service])});
 });
 const selectedConfigurationCredentialGuide = computed(() => getServiceCredentialGuide(selectedConfigurationService.value));
 

@@ -23,6 +23,13 @@ const options = [
 ]
 
 describe('Rapid-MLX local provider catalog', () => {
+  it('points PLaMo to its model page while retaining the Ollama site for other models', () => {
+    expect(getServiceWebsite(services.ollama, {model: 'plamo-3-translate-0.8b'})).toEqual({
+      url: 'https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF', kind: 'documentation',
+    })
+    expect(getServiceWebsite(services.ollama, {model: 'gemma3:4b'})?.url).toBe('https://ollama.com/')
+    expect(catalogOptions.services.find(item => item.value === services.ollama)?.label).toBe('Ollama / PLaMo')
+  })
   it('uses manual server model IDs, local capabilities, searchable official entry, and orders after Ollama', () => {
     expect(buildServiceGroups([])).toEqual([])
     const service = services.rapidmlx

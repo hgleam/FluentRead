@@ -4,7 +4,8 @@
  * 主要内容：复用 `isHarnessService` 与 `featureServiceDefinitions` / `setFeatureService` 判断哪些 AI 辅助功能尚未指向当前服务，支持一键应用并清除过期的专项模型覆盖。
  * 模块边界：零 DOM 与浏览器存储依赖的纯模型模块；仅在用户显式确认时才修改传入的配置草稿。
  */
-import {services} from '@/src/core/config/catalog';
+import {services, resolveConfiguredModel} from '@/src/core/config/catalog/services';
+import {isPlamoLocalModel} from '@/src/core/config/catalog/models';
 import {
   featureServiceDefinitions,
   setFeatureService,
@@ -46,6 +47,7 @@ export function evaluateAiAssignNudge(input: EvaluateAiAssignNudgeInput): AiAssi
     || dismissed
     || !service
     || service === services.chatgptPlan
+    || (service === services.ollama && isPlamoLocalModel(resolveConfiguredModel(config.model[services.ollama], config.customModel[services.ollama])))
     || config.disabledTranslationServices.includes(service)
     || !isHarnessService(service, config.customOpenAIProviders)
   ) {

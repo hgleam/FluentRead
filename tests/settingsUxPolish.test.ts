@@ -960,6 +960,13 @@ describe('post-API-key AI reading/writing assign nudge (serviceAiAssignNudge.ts)
     expect(evaluateAiAssignNudge({service: services.deepseek, config, hasVerifiedOrSavedKey: true, dismissed: true, supportsWriting: true}).eligible).toBe(false);
     expect(evaluateAiAssignNudge({service: services.microsoft, config, hasVerifiedOrSavedKey: true, dismissed: false, supportsWriting: true}).eligible).toBe(false);
     expect(evaluateAiAssignNudge({service: services.chatgptPlan, config, hasVerifiedOrSavedKey: true, dismissed: false, supportsWriting: true}).eligible).toBe(false);
+    config.model[services.ollama] = 'plamo-3-translate-0.8b';
+    expect(evaluateAiAssignNudge({service: services.ollama, config, hasVerifiedOrSavedKey: true, dismissed: false, supportsWriting: true}).eligible).toBe(false);
+    config.model[services.ollama] = 'gemma3:4b';
+    expect(evaluateAiAssignNudge({service: services.ollama, config, hasVerifiedOrSavedKey: true, dismissed: false, supportsWriting: true}).eligible).toBe(true);
+    config.model[services.ollama] = customModelString;
+    config.customModel[services.ollama] = 'plamo-3-translate:latest';
+    expect(evaluateAiAssignNudge({service: services.ollama, config, hasVerifiedOrSavedKey: true, dismissed: false, supportsWriting: true}).eligible).toBe(false);
     expect(evaluateAiAssignNudge({service: '', config, hasVerifiedOrSavedKey: true, dismissed: false, supportsWriting: true}).eligible).toBe(false);
 
     // Eligible for both when neither reading nor writing uses deepseek.
