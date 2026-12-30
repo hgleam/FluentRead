@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, request as httpRequest } from 'node:http';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
@@ -385,6 +385,8 @@ test('storage excludes duplicate processes, symlink credentials and unsafe exist
   const target = join(extra, 'target.json'); await writeFile(target, '{}', { mode: 0o600 }); await symlink(target, join(extra, 'credentials.json'));
   await assert.rejects(createChatGPTPlanBridge({ directory: extra, port: 0 }));
   await rm(join(extra, 'credentials.json')); await writeFile(join(extra, 'credentials.json'), '{}', { mode: 0o644 });
+  // writeFile 的 mode 会被进程 umask 收窄；明确制造不安全权限以覆盖拒绝路径。
+  await chmod(join(extra, 'credentials.json'), 0o644);
   await assert.rejects(createChatGPTPlanBridge({ directory: extra, port: 0 }), /UNSAFE_CREDENTIAL_PERMISSIONS/);
 });
 
