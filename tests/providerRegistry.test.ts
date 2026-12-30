@@ -24,9 +24,9 @@ describe('translation provider registry', () => {
         expect(translationProviderRegistry[CUSTOM_SCRIPT_PROVIDER_REGISTRY_KEY]).toBeTypeOf('function');
     });
 
-    it('AI SDK 服务共享统一 transport，Azure 与豆包保留专用前置分流', () => {
-        // Azure 先校验 endpoint/key，豆包先按生效模型区分 chat/completions 与 Responses 协议。
-        const preRouted = [services.azureOpenai, services.doubao];
+    it('AI SDK 服务共享统一 transport，Azure、豆包与 Ollama 保留专用前置分流', () => {
+        // Ollama 的 PLaMo 模型使用 Sakutto PFML3，其他模型仍走共享 transport。
+        const preRouted = [services.azureOpenai, services.doubao, services.ollama];
         for (const service of AI_SDK_SERVICE_IDS) {
             if (preRouted.includes(service)) continue;
             expect(translationProviderRegistry[service]).toBe(translateWithOpenAICompatibleAiSdk);

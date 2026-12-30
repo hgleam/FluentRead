@@ -62,6 +62,7 @@ const EXPECTED_PROVIDER_FILES = [
     'microsoftTransport.ts',
     'modelCatalog.ts',
     'native-batch.ts',
+    'plamo-local-server.ts',
     'responses-api.ts',
     'tencent.ts',
     'tongyi.ts',

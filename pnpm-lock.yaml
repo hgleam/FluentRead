@@ -221,6 +221,9 @@ importers:
       '@pinyin-pro/data':
         specifier: 1.3.1
         version: 1.3.1
+      '@sakutto/core':
+        specifier: 1.15.2
+        version: 1.15.2
       '@uzen/kokoro-js':
         specifier: 1.2.4
         version: 1.2.4
@@ -1854,6 +1857,10 @@ packages:
     resolution: {integrity: sha512-D6qjsXGcvhTjv0kI4fU8tUuBDF/Ueee4SVX79VfNDXZa64TfCW1Slkb6Z7O1p7vflqZjcmOVdZlqf8gvJxc6og==}
     cpu: [x64]
     os: [win32]
+
+  '@sakutto/core@1.15.2':
+    resolution: {integrity: sha512-uux+d1kmEFnFYohJow8N3p/jTj/XF45a7OFi910VDBA4WO+W3u8BMGrSWaq+6QRCkM31s4LoHMfs3hx6cfxZ7Q==}
+    engines: {node: '>=20.0.0'}
 
   '@shikijs/core@2.1.0':
     resolution: {integrity: sha512-v795KDmvs+4oV0XD05YLzfDMe9ISBgNjtFxP4PAEv5DqyeghO1/TwDqs9ca5/E6fuO95IcAcWqR6cCX9TnqLZA==}
@@ -6143,6 +6150,8 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.30.1':
     optional: true
+
+  '@sakutto/core@1.15.2': {}
 
   '@shikijs/core@2.1.0':
     dependencies:

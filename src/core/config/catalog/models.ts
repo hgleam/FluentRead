@@ -13,6 +13,12 @@ import {
 } from '../localTranslation';
 import {customModelString, services} from './services';
 
+export const PLAMO_OLLAMA_MODEL = 'plamo-3-translate-0.8b';
+
+export function isPlamoLocalModel(model: string): boolean {
+    return /^plamo-3-translate(?:-0\.8b)?(?::[^\s]+)?$/iu.test(model);
+}
+
 // 2026-11-28 更新已核实的文本模型与默认档位，清理退役或过旧候选。
 // 当前官方模型编号的单一来源，同时供列表和旧配置迁移使用。
 export const currentModelIds = {
@@ -143,7 +149,7 @@ export const models = new Map<string, Array<string>>([
     [services.opencodeGo, [defaultModelIds[services.opencodeGo], "glm-5.3", "kimi-k3.2-flash", "minimax-m4", "hy4-flash", "mimo-v2.6-flash", customModelString]],
     [services.commandcode, [defaultModelIds[services.commandcode], "google/gemini-3.5-flash-lite", "gpt-5.4-mini", "gpt-6-luna", "z-ai/glm-5.3-flash", "Qwen/Qwen3.8-Flash", "moonshotai/Kimi-K3", "minimax/minimax-m4", customModelString]],
     [services.opendesign, [defaultModelIds[services.opendesign], "deepseek-v4.1-flash-eco", "deepseek-v4-flash", "glm-5.3-flash", "mimo-v2.6-flash", "gpt-6-luna", "kimi-k2.7-code", "minimax-m3.1-flash", customModelString]],
-    [services.ollama, [defaultModelIds[services.ollama], "qwen3:8b", "gemma3:12b", "qwen3.8:27b", "qwen3.8-flash-next:125b-a6b-q4_K_M", "qwen3.8-flash-next:125b-mlx", customModelString]],
+    [services.ollama, [defaultModelIds[services.ollama], PLAMO_OLLAMA_MODEL, "qwen3:8b", "gemma3:12b", "qwen3.8:27b", "qwen3.8-flash-next:125b-a6b-q4_K_M", "qwen3.8-flash-next:125b-mlx", customModelString]],
     [services.rapidmlx, [customModelString]],
 ]);
 
